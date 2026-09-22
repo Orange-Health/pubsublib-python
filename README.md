@@ -48,5 +48,18 @@ pubsub_adapter = AWSPubSubAdapter(
 
 All `create_queue` calls on that adapter then set `SqsManagedSseEnabled=true`. If the queue already exists, SSE is applied via `SetQueueAttributes`. You can also toggle at runtime with `set_sqs_managed_sse_enabled(True)`.
 
+#### SNS message attributes (`bind_attributes`)
+
+Pass Python types; the adapter binds them to SNS `MessageAttributes`:
+
+| Python type | SNS `DataType` | Notes |
+|---|---|---|
+| `str` | `String` | Unchanged. Pre-`json.dumps`'d values stay `String`. |
+| `list` | `String.Array` | Encoded with `json.dumps` (valid JSON). Prefer lists for `contains`. |
+| `dict` | `String.Map` | Encoded with `json.dumps` (valid JSON). |
+| `int` / `float` / `bool` | `Number` | Unchanged (`bool` still uses the `int` branch). |
+
+Do **not** rely on Python `str(list)` encoding (`['a', 'b']`); that is invalid JSON and SNS drops delivery to filtered subscriptions (`NumberOfNotificationsFilteredOut-InvalidAttributes`).
+
 [Steps to Publish Package](https://github.com/Orange-Health/pubsublib-python/wiki/PyPI-%7C-Publish-Package#steps-to-publish-the-pubsublib-package-on-pypi)
 
